@@ -304,7 +304,7 @@ private fun SetupScreen(onSave: (Long) -> Unit) {
                             val amount = parseMoney(wageText)
                             if (amount > 0L) onSave(amount) else showError = true
                         },
-                        Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Rose)
                     ) {
