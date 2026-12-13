@@ -565,6 +565,9 @@ private fun DayCard(
             IconButton(onClick = onEdit, modifier = Modifier.size(37.dp)) {
                 Icon(Icons.Rounded.Schedule, contentDescription = "ویرایش ساعت", tint = Lilac, modifier = Modifier.size(19.dp))
             }
+            IconButton(onClick = onRemove, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Rounded.Close, contentDescription = "حذف روز ثبت‌شده", tint = Red, modifier = Modifier.size(19.dp))
+            }
         } else if (removed) {
             Icon(Icons.Rounded.Cancel, contentDescription = "حذف شده", tint = Red, modifier = Modifier.size(23.dp))
         } else {
