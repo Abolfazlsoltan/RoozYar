@@ -552,7 +552,7 @@ private fun DayCard(
                     val end = record?.endTime ?: DEFAULT_END
                     val mins = shiftMinutes(start, end) ?: 0
                     Text(
-                        start + "  تا  " + end + "   •   " + formatDuration(mins),
+                        start.toPersianDigits() + "  تا  " + end.toPersianDigits() + "   •   " + formatDuration(mins),
                         fontSize = 11.sp, color = if (attended) Green else SoftText
                     )
                 }
@@ -733,8 +733,8 @@ private fun HistoryDayLine(date: LocalDate, record: WorkRecord?) {
         else -> SoftText
     }
     val detail = when (status) {
-        DayStatus.ATTENDED -> (record?.startTime ?: DEFAULT_START) + " تا " +
-            (record?.endTime ?: DEFAULT_END) + " • " + formatDuration(record?.minutes ?: 0)
+        DayStatus.ATTENDED -> (record?.startTime ?: DEFAULT_START).toPersianDigits() + " تا " +
+            (record?.endTime ?: DEFAULT_END).toPersianDigits() + " • " + formatDuration(record?.minutes ?: 0)
         DayStatus.REMOVED -> "حذف‌شده"
         else -> "ثبت نشده"
     }
