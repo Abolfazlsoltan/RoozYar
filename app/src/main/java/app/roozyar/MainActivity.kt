@@ -36,6 +36,8 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -331,6 +333,13 @@ private fun HomeScreen(
     onEdit: (LocalDate, String, String) -> Unit
 ) {
     var editingDate by remember { mutableStateOf<LocalDate?>(null) }
+    var deviceClock by remember { mutableStateOf(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")).toPersianDigits()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            deviceClock = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")).toPersianDigits()
+        }
+    }
     val monthKey = jalaliMonthKey(today)
     val monthRecords = records.values.filter {
         val date = runCatching { LocalDate.parse(it.date) }.getOrNull()
@@ -357,7 +366,7 @@ private fun HomeScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("سلام، روزت قشنگ 🌷", color = Plum, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(formatFullDate(today), color = SoftText, fontSize = 12.sp)
+                Text(formatFullDate(today) + "  •  ساعت " + deviceClock, color = SoftText, fontSize = 11.sp)
             }
             Box(Modifier.size(48.dp).clip(CircleShape).background(Blush), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Favorite, contentDescription = null, tint = Rose, modifier = Modifier.size(24.dp))
@@ -974,7 +983,7 @@ private fun jalaliMonthTitle(date: LocalDate): String {
 private fun formatFullDate(date: LocalDate): String {
     val jalali = gregorianToJalali(date)
     return weekdayName(date.dayOfWeek) + "، " +
-        jalali.day.toString().toPersianDigits() + " " + monthName(jalali.month)
+        jalali.day.toString().toPersianDigits() + " " + monthName(jalali.month) + " " + jalali.year.toString().toPersianDigits()
 }
 
 private fun formatShortDate(date: LocalDate): String {
@@ -996,9 +1005,9 @@ private fun weekdayName(day: DayOfWeek): String = when (day) {
 private fun monthName(month: Int): String = when (month) {
     1 -> "فروردین"
     2 -> "اردیبهشت"
-    3 -> "تیر"
-    4 -> "مرداد"
-    5 -> "خرداد"
+    3 -> "خرداد"
+    4 -> "تیر"
+    5 -> "مرداد"
     6 -> "شهریور"
     7 -> "مهر"
     8 -> "آبان"
