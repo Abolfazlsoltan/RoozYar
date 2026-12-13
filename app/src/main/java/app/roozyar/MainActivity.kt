@@ -169,10 +169,11 @@ private fun RoozYarApp(context: Context) {
     var wage by remember { mutableLongStateOf(store.wage()) }
     var records by remember { mutableStateOf(store.records()) }
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
-    var selectedWeek by rememberSaveable { mutableIntStateOf(0) }
     val today = LocalDate.now()
     val maxWeek = if (today.isBefore(START_DATE)) 0 else
         (ChronoUnit.DAYS.between(START_DATE, today) / 7L).toInt()
+    val firstPending = findFirstPendingWeek(today, maxWeek, records)
+    var selectedWeek by rememberSaveable { mutableIntStateOf(firstPending) }
 
     LaunchedEffect(records) {
         if (setupDone) store.saveRecords(records)
@@ -180,7 +181,9 @@ private fun RoozYarApp(context: Context) {
     LaunchedEffect(wage) {
         if (setupDone) store.saveWage(wage)
     }
-    LaunchedEffect(maxWeek) {
+    LaunchedEffect(records, maxWeek) {
+        val nextPendingWeek = findFirstPendingWeek(today, maxWeek, records)
+        if (selectedWeek < nextPendingWeek) selectedWeek = nextPendingWeek
         if (selectedWeek > maxWeek) selectedWeek = maxWeek
     }
 
@@ -758,6 +761,24 @@ private fun HistoryDayLine(date: LocalDate, record: WorkRecord?) {
             else -> Icon(Icons.Rounded.Schedule, contentDescription = null, tint = SoftText, modifier = Modifier.size(17.dp))
         }
     }
+}
+
+private fun findFirstPendingWeek(
+    today: LocalDate,
+    maxWeek: Int,
+    records: Map<String, WorkRecord>
+): Int {
+    for (week in 0..maxWeek) {
+        val start = START_DATE.plusDays(week.toLong() * 7L)
+        for (dayIndex in 0..5) {
+            val date = start.plusDays(dayIndex.toLong())
+            if (!date.isAfter(today)) {
+                val status = records[date.toString()]?.status
+                if (status == null || status == DayStatus.PENDING) return week
+            }
+        }
+    }
+    return maxWeek
 }
 
 private data class HistoryWeek(val start: LocalDate, val days: List<LocalDate>)
